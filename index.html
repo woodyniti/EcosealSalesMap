@@ -34,10 +34,27 @@
 <dialog id="adminBox" aria-labelledby="adminTitle">
 <div class="head"><strong id="adminTitle">ECOSEAL · จัดการเขตขาย</strong><button id="adminClose">ปิด</button></div>
 <fieldset id="access">
+<style>
+#access label{display:block;margin:9px 0 4px}
+#access input{display:block;width:100%}
+#access #connect{width:100%;margin-top:16px}
+#access #forget{font-size:14px;color:#295878;background:#edf4f9;width:100%;margin-top:10px}
+</style>
+<strong id="loginTitle"></strong>
+<label for="loginName">ชื่อผู้ใช้</label>
+<input id="loginName" value="admin" autocomplete="username" autocapitalize="off" spellcheck="false">
+<label id="passLabel" for="loginPass">รหัสผ่าน</label>
+<input id="loginPass" type="password" maxlength="200" autocomplete="current-password">
+<article id="setup">
+<label for="repeatPass">ยืนยันรหัสผ่าน</label>
+<input id="repeatPass" type="password" autocomplete="new-password" maxlength="200">
 <label for="pat">GitHub Fine-grained Token ของ woodyniti</label>
-<p>ให้สิทธิ์เฉพาะ EcosealSalesMap · Contents แบบ Read and write ใช้เฉพาะระหว่างเปิดเมนูนี้</p>
-<div><input type="password" id="pat" style="flex:1 1 190px" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="connect">เข้าสู่ระบบ</button></div>
-<p>กรอกเฉพาะบน woodyniti.github.io/EcosealSalesMap/ ข้อมูลที่บันทึกลงไฟล์นี้เป็นข้อมูลสาธารณะ</p>
+<input type="password" id="pat" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p>ใช้ Token ที่ให้สิทธิ์ Contents แบบ Read and write เฉพาะ EcosealSalesMap ระบบจะเข้ารหัส Token และเก็บในเบราว์เซอร์นี้ ใช้เฉพาะเครื่องส่วนตัว</p>
+</article>
+<button id="connect">เข้าสู่ระบบ</button>
+<button id="forget" hidden>ลืมรหัสผ่าน / เปลี่ยน Token</button>
+<p>เฉพาะ woodyniti.github.io/EcosealSalesMap/ · แผนที่และข้อมูลใน Excel เป็นสาธารณะ</p>
 </fieldset>
 <fieldset id="workspace" hidden>
 <style>
@@ -293,14 +310,55 @@ function draw(){
  function requireOK(ok,message){if(!ok)throw new Error(message)}
  function note(msg){status.textContent=msg}
  function lock(value){busy=value;access.disabled=panel.disabled=$('adminClose').disabled=value}
- function clean(){clearPerson();$('adminClose').textContent='ปิด';clearTimeout(clock);token='';sha='';$('pat').value='';rows=teams=workbook=before=null;dirty=false;panel.hidden=true;access.hidden=false;$('editRows').replaceChildren();$('names').replaceChildren();$('groupPalette').replaceChildren();$('changes').replaceChildren();note('');box.close()}
+ function clean(){wipe();clearPerson();$('adminClose').textContent='ปิด';clearTimeout(clock);token='';sha='';$('pat').value='';rows=teams=workbook=before=null;dirty=false;panel.hidden=true;access.hidden=false;$('editRows').replaceChildren();$('names').replaceChildren();$('groupPalette').replaceChildren();$('changes').replaceChildren();note('');box.close()}
  function exit(){if(!busy&&(!(dirty||pending)||confirm('ออกจากระบบและทิ้งการแก้ไขที่ยังไม่ได้บันทึกหรือไม่')))clean()}
  function extend(){clearTimeout(clock);if(token)clock=setTimeout(()=>{if(!busy){token='';note('หมดเวลาแล้ว ปิดและเข้าสู่ระบบอีกครั้งก่อนบันทึก')}},15*60*1000)}
  box.addEventListener('input',extend);box.addEventListener('click',extend);
  box.oncancel=e=>{e.preventDefault();exit()};$('adminClose').onclick=exit;
  window.addEventListener('pagehide',clean);
  window.addEventListener('beforeunload',e=>{if(dirty||pending){e.preventDefault();e.returnValue=''}});
- $('adminOpen').onclick=()=>{box.showModal();$('pat').focus()};
+ const vaultName='EcosealSalesMap:v13:owner',enc=new TextEncoder();
+ let creating=false;
+ function wipe(){for(const id of ['loginPass','repeatPass','pat'])$(id).value=''}
+ function loginView(){
+  wipe();note('');$('loginName').value='admin';
+  try{creating=!localStorage.getItem(vaultName)}catch{creating=true;note('กรุณาอนุญาตให้เว็บไซต์จัดเก็บข้อมูลในเครื่อง')}
+  $('setup').hidden=!creating;$('forget').hidden=creating;
+  $('loginTitle').textContent=creating?'ตั้งค่าครั้งแรกบนเบราว์เซอร์นี้':'เข้าสู่ระบบ Admin';
+  $('passLabel').textContent=creating?'ตั้งรหัสผ่านอย่างน้อย 8 ตัวอักษร':'รหัสผ่าน';
+  $('loginPass').autocomplete=creating?'new-password':'current-password';
+  $('connect').textContent=creating?'ตั้งรหัสผ่านและเข้าสู่ระบบ':'เข้าสู่ระบบ';
+  $('loginPass').focus()
+ }
+ $('adminOpen').onclick=()=>{box.showModal();loginView()};
+ $('forget').onclick=()=>{if(confirm('ลบ Token ที่เข้ารหัสในเบราว์เซอร์นี้และตั้งค่าใหม่หรือไม่ ต้องมี GitHub Token เพื่อเชื่อมต่ออีกครั้ง ข้อมูล Excel จะไม่เปลี่ยน')){localStorage.removeItem(vaultName);loginView()}};
+ async function keyFor(pass,salt){
+  const raw=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ }
+ async function credentials(){
+  const pass=$('loginPass').value,repeat=$('repeatPass').value,provided=$('pat').value.trim();
+  wipe();
+  requireOK($('loginName').value.trim()==='admin','กรุณาใช้ชื่อผู้ใช้ admin');
+  requireOK(!!window.crypto?.subtle,'เบราว์เซอร์นี้ไม่รองรับการเข้ารหัส กรุณาเปิดผ่าน HTTPS');
+  const additionalData=enc.encode(vaultName);
+  if(creating){
+   requireOK(pass.trim().length>=8,'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
+   requireOK(pass===repeat,'รหัสผ่านทั้งสองช่องไม่ตรงกัน');
+   requireOK(pass!==provided,'โปรดใช้รหัสผ่านแยกจาก Token');
+   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+   const key=await keyFor(pass,salt);
+   const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData},key,enc.encode(provided)));
+   token=provided;return JSON.stringify({salt:[...salt],iv:[...iv],cipher:[...cipher]})
+  }
+  try{
+   const data=JSON.parse(localStorage.getItem(vaultName));
+   const key=await keyFor(pass,new Uint8Array(data.salt));
+   token=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(data.iv),additionalData},key,new Uint8Array(data.cipher)))
+  }catch{throw Error('รหัสผ่านไม่ถูกต้องหรือข้อมูลในเครื่องเสียหาย')}
+ }
+ for(const id of ['loginPass','repeatPass','loginName'])$(id).onkeydown=e=>{if(e.key==='Enter'&&!busy){if(creating)$(id==='loginName'?'loginPass':id==='loginPass'?'repeatPass':'pat').focus();else $('connect').click()}};
+ 
  async function api(path,body){
   requireOK(token,'กรุณาเข้าสู่ระบบใหม่');
   const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
@@ -444,14 +502,14 @@ function draw(){
   if(busy)return;lock(true);note('กำลังตรวจบัญชีและโหลด Excel จาก GitHub');
   try{
    requireOK(location.origin==='https://woodyniti.github.io'&&location.pathname.startsWith('/EcosealSalesMap/'),'กรุณาเปิดเว็บไซต์หลักที่ woodyniti.github.io/EcosealSalesMap/');
-   token=$('pat').value.trim();$('pat').value='';
+   const sealed=await credentials();
    requireOK(/^github_pat_[A-Za-z0-9_]+$/.test(token),'ใช้ Fine-grained Personal Access Token เท่านั้น');
    const user=await api('/user');requireOK(user.id===26620142&&user.login.toLowerCase()==='woodyniti','จำกัดเฉพาะบัญชี woodyniti');
    const f=await api(endpoint);requireOK(f.encoding==='base64'&&f.content&&f.sha,'ไม่สามารถอ่านข้อมูล Excel');
    sha=f.sha;workbook=new ExcelJS.Workbook();await workbook.xlsx.load(Uint8Array.from(atob(f.content),x=>x.charCodeAt(0)));
    for(const sheet of ['Sales','Colors','Settings'])requireOK(workbook.getWorksheet(sheet),'ไม่พบชีต '+sheet);
-   read();extend();access.hidden=true;panel.hidden=false;$('adminClose').textContent='ออกจากระบบ';note('')
-  }catch(e){token='';note(e.message)}finally{lock(false)}
+   read();if(sealed){try{localStorage.setItem(vaultName,sealed)}catch{throw Error('บันทึกข้อมูลเข้ารหัสไม่ได้ กรุณาตรวจการตั้งค่าเบราว์เซอร์')}}extend();access.hidden=true;panel.hidden=false;$('adminClose').textContent='ออกจากระบบ';note('')
+  }catch(e){wipe();token='';note(e.message)}finally{lock(false)}
  };
  function encode(bytes){let str='';for(let i=0;i<bytes.length;i+=8192)str+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(str)}
  function writeTable(sheet,ls){
