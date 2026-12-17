@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'self' https://api.github.com; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ECOSEAL Sales Map</title><style>body{margin:0;background:#edf3f7;font:16px Thai,sans-serif;color:#15324b;print-color-adjust:exact;-webkit-print-color-adjust:exact}nav{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px;background:#122e48;color:white;flex-wrap:wrap;position:sticky;top:0;z-index:2}select,button{font:inherit;padding:7px 14px;border:0;border-radius:8px}button{background:#087f72;color:white;cursor:pointer}main{background:white;position:relative;width:min(100%,890px);aspect-ratio:210/296;margin:auto;container-type:inline-size}header{position:absolute;left:5%;top:3%;font-weight:bold;font-size:3.5cqw}b{color:#087f72}section{position:absolute;inset:9% 4% 4% 4%}aside{line-height:1.35;position:absolute;top:60%;right:4%;width:40%;font-size:1.55cqw}div{display:flex;align-items:center;gap:1cqw;margin:.15cqw 0}i{width:2cqw;height:2cqw;border:1px solid #bccbd8;border-radius:.4cqw}em{margin-left:auto;font-style:normal}footer{position:absolute;bottom:2%;right:5%;font-size:1.3cqw}small{font-size:1.55cqw} @media print{nav{display:none}main{width:100%;max-width:none}body{background:white}}</style><style id=paper>@page{size:A4 landscape;margin:0}</style><nav><button id="adminOpen">Admin</button><button onclick="location.reload()">โหลด Excel ใหม่</button><label><input type=checkbox checked onchange="document.querySelectorAll('.sales').forEach(t=>t.style.display=this.checked?'':'none')"> แสดงชื่อเซลส์</label><label><input type=checkbox checked onchange="document.querySelectorAll('.province').forEach(t=>t.style.display=this.checked?'':'none')"> แสดงชื่อจังหวัด</label><select aria-label="ขนาดกระดาษ" onchange="document.getElementById('paper').textContent='@page{size:'+this.value+' landscape;margin:0}'"><option>A4</option><option>A3</option></select><button onclick="window.print()">พิมพ์แผนที่</button><div class="listTools"><label>เรียงรายชื่อตาม <select id="rank"><option value="sales">ชื่อเซลส์ (จังหวัด)</option><option value="province">จังหวัด (ชื่อเซลส์)</option><option value="team" selected>ทีมเซลส์ (จังหวัด)</option></select></label><label><input id="printList" type="checkbox" checked> พิมพ์รายชื่อผู้ดูแล</label></div>
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'self' https://api.github.com; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ECOSEAL Sales Map</title><style>body{margin:0;background:#edf3f7;font:16px Thai,sans-serif;color:#15324b;print-color-adjust:exact;-webkit-print-color-adjust:exact}nav{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px;background:#122e48;color:white;flex-wrap:wrap;position:sticky;top:0;z-index:2}select,button{font:inherit;padding:7px 14px;border:0;border-radius:8px}button{background:#087f72;color:white;cursor:pointer}main{background:white;position:relative;width:min(100%,890px);aspect-ratio:210/296;margin:auto;container-type:inline-size}header{position:absolute;left:5%;top:3%;font-weight:bold;font-size:3.5cqw}b{color:#087f72}section{position:absolute;inset:9% 4% 4% 4%}aside{line-height:1.35;position:absolute;top:60%;right:4%;width:40%;font-size:1.55cqw}div{display:flex;align-items:center;gap:1cqw;margin:.15cqw 0}i{width:2cqw;height:2cqw;border:1px solid #bccbd8;border-radius:.4cqw}em{margin-left:auto;font-style:normal}footer{position:absolute;bottom:2%;right:5%;font-size:1.3cqw}small{font-size:1.55cqw} @media print{nav{display:none}main{width:100%;max-width:none}body{background:white}}</style><style id=paper>@page{size:A4 landscape;margin:0}</style><nav><button id="adminOpen">Admin</button><button onclick="location.reload()">โหลด Excel ใหม่</button><label><input type=checkbox checked onchange="document.querySelectorAll('.sales').forEach(t=>t.style.display=this.checked?'':'none')"> แสดงชื่อเซลส์</label><label><input type=checkbox checked onchange="document.querySelectorAll('.province').forEach(t=>t.style.display=this.checked?'':'none')"> แสดงชื่อจังหวัด</label><select aria-label="ขนาดกระดาษ" onchange="document.getElementById('paper').textContent='@page{size:'+this.value+' landscape;margin:0}'"><option>A4</option><option>A3</option></select><button onclick="window.print()">พิมพ์แผนที่</button><div class="listTools"><label>เรียงรายชื่อตาม <select id="rank"><option value="sales">ชื่อเซลส์ (จังหวัด)</option><option value="customers">จำนวนลูกค้า มาก → น้อย</option><option value="few">จำนวนลูกค้า น้อย → มาก</option><option value="priority">ลำดับเซลส์ 1 → 2 → 3</option><option value="zones">จำนวนจังหวัด มาก → น้อย</option><option value="province">จังหวัด (ชื่อเซลส์)</option><option value="team" selected>ทีมเซลส์ (จังหวัด)</option></select></label><label><input id="printList" type="checkbox" checked> พิมพ์รายชื่อผู้ดูแล</label></div>
 <style>
 .listTools{justify-content:center;flex-wrap:wrap;gap:8px 24px;margin:0;font-size:15px}
 .listTools input{accent-color:#29ad98}
@@ -102,6 +102,10 @@ main.noList>figure center{font-size:1.48cqw!important}
 <div id="personForm" hidden>
 <strong id="personHeading">จัดการรายชื่อ Sales</strong>
 <select id="personSelect" aria-label="เลือกชื่อเซลส์"></select>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<label>ลำดับเซลส์ (1 ขึ้นก่อน)<input id="priority" type="number" min="1" max="999999" placeholder="ไม่กำหนด" style="display:block;width:165px"></label>
+<label>จำนวนลูกค้ารวม (ราย)<input id="customers" type="number" min="0" max="999999999" placeholder="ยังไม่มีข้อมูล" style="display:block;width:165px"></label></div>
+<small>เว้นว่างได้ · ตัวเลขที่บันทึกใน Excel เป็นข้อมูลสาธารณะ</small>
 <label>ชื่อเซลส์<input id="salesName" placeholder="กรอกชื่อเซลส์" maxlength="80"></label>
 <div id="colorLine"><label>สีชื่อ <input type="color" id="nameInk"></label><label>สีพื้นที่เดี่ยว <input type="color" id="solo"></label></div>
 <b id="zoneTotal"></b>
@@ -228,13 +232,22 @@ const el=id=>document.getElementById(id),all=q=>Array.from(document.querySelecto
 const data=all('main svg').map(svg=>{const paths=[...svg.querySelectorAll('path')];return [...svg.querySelectorAll('.province')].map((t,i)=>({path:paths[i===14?76:i>14?i-1:i],t,province:t.textContent,sz:parseFloat(t.style.fontSize),y:+t.getAttribute('y'),lines:[t]}))});
 function check(ok,msg){if(!ok)throw Error(msg)}
 function color(v){check(/^#[0-9a-f]{6}$/i.test(v),'ตรวจรหัสสี '+v);return v.toLowerCase()}
+let profiles=new Map();
+function readProfiles(book){
+ const m=new Map();
+ book.getWorksheet('SalesOrder')?.eachRow((r,i)=>{
+ if(i<2)return;
+ const num=(j,min)=>{const v=r.getCell(j).text.trim();return v!==''&&Number.isSafeInteger(+v)&&+v>=min?+v:null};
+ m.set(r.getCell(1).text.trim(),{priority:num(2,1),customers:num(3,0)})
+ });return m
+}
 async function start(saved){
  assign.clear();palette.clear();
  const msg=el('msg');msg.textContent='กำลังโหลด database.xlsx';
  check(location.protocol!=='file:','กรุณาเปิดผ่านเว็บไซต์ เช่น GitHub Pages โดยวาง database.xlsx ไว้ข้าง index.html');
  const response=saved?new Response(saved):await fetch('./database.xlsx',{cache:'no-store'});
  check(response.ok,'ไม่พบ database.xlsx ในโฟลเดอร์เดียวกับเว็บไซต์');
- const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());
+ const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());profiles=readProfiles(wb);
  const sheet=name=>{const w=wb.getWorksheet(name);check(w,'ไม่พบชีต '+name);return w};
  const cell=(r,i)=>r.getCell(i).text.trim(),used=new Set(['#ffffff']);
  sheet('Colors').eachRow((r,i)=>{
@@ -352,7 +365,7 @@ function draw(){
  
  const aside=document.querySelector('aside');aside.querySelector('b').nextSibling.textContent='　'+(77-empty)+' จาก 77 จังหวัด';
  aside.querySelectorAll('div').forEach(d=>d.remove());
- const note=el('directory'),order=el('rank').value;
+ const note=el('directory'),listMode=el('rank').value,order=['team','province'].includes(listMode)?listMode:'sales';
  document.querySelector('main').classList.toggle('noList',!el('printList').checked);
  const alpha=(a,b)=>a.localeCompare(b,'th',{numeric:true});
  let entries=[...counts.values(),{name:'ยังไม่มีผู้ดูแล',color:'white',num:empty}];
@@ -365,6 +378,19 @@ function draw(){
    people.get(r.name).add(p)
   }
   entries=[...people].sort(([a],[b])=>alpha(a,b)).map(([name,set])=>({name,areas:[...set],num:set.size,color:'white'}))
+  const key=listMode==='priority'?'priority':listMode==='zones'?'num':'customers';
+  if(listMode!=='sales'){
+   const value=r=>key==='num'?r.num:profiles.get(r.name)?.[key];
+   const sign=['few','priority'].includes(listMode)?1:-1;
+   entries.sort((a,b)=>{const x=value(a),y=value(b);return ((x==null||y==null)?Number(x==null)-Number(y==null):sign*(x-y))||alpha(a.name,b.name)});
+   aside.querySelector('b').textContent=key==='priority'?'ลำดับเซลส์':key==='num'?'เซลส์ตามจำนวนจังหวัด':'จำนวนลูกค้า (ราย)';
+   for(const r of entries){
+    const n=value(r);
+    if(key==='priority')r.name=(n==null?'–':n+'.')+' '+r.name;
+    if(key==='customers')r.name+=' · '+(n==null?'ยังไม่ระบุ':n.toLocaleString('en-US')+' ราย')
+   }
+  }
+  aside.querySelector('b').textContent+=' · ขวาสุด = จำนวนจังหวัด';
  }else if(order==='province'){
   entries=data[0].map(({province:name})=>{
    const ls=assign.get(name)||[],[color,dual]=palette.get(teamkey(ls.map(r=>r.name)))||['white'];
@@ -453,7 +479,7 @@ function draw(){
  }
  const textAt=(row,i)=>row.getCell(i).text.trim();
  const signature=ls=>teamkey([...new Set(ls.map(r=>r.name.trim()).filter(Boolean))]);
- function read(){
+ let draft; function read(){draft=readProfiles(workbook);
   rows=new Map(provinces.map(p=>[p,[]]));teams=new Map();
   workbook.getWorksheet('Sales').eachRow((r,i)=>{
    if(i<5)return;const p=textAt(r,1),name=textAt(r,2);
@@ -466,7 +492,7 @@ function draw(){
   });
   before=state();dirty=false;display()
  }
- const state=()=>JSON.stringify([[...rows],[...teams]]);
+ const state=()=>JSON.stringify([[...rows],[...teams],[...draft]]);
  function normalize(){
   for(const ls of rows.values())for(const r of ls){r.name=r.name.trim();r.cat=r.cat.trim()}
  }
@@ -475,7 +501,7 @@ function draw(){
   const [old,colors]=JSON.parse(before);
   const affected=old.filter(([p,ls])=>JSON.stringify(ls)!==JSON.stringify(rows.get(p))).map(([p])=>p);
   const paint=JSON.stringify(colors)!==JSON.stringify([...teams]);
-  $('changes').textContent=dirty?'รอบันทึก · '+[affected.join(', '),paint?'สีทีม':''].filter(Boolean).join(' • '):'ข้อมูลล่าสุดจาก GitHub';
+  $('changes').textContent=dirty?'รอบันทึก · '+[affected.join(', '),paint?'สีทีม':'',JSON.stringify(JSON.parse(before)[2])!==JSON.stringify([...draft])?'ลำดับเซลส์ / จำนวนลูกค้า':''].filter(Boolean).join(' • '):'ข้อมูลล่าสุดจาก GitHub';
   $('commitMap').disabled=!dirty;
  }
  function input(val,label){
@@ -525,6 +551,7 @@ function draw(){
   person.hidden=$('deleteAll').hidden=!name;person.value=name;
   $('personHeading').textContent=name?'แก้ไข Sales':'เพิ่มรายชื่อ Sales';
   $('applySales').textContent=name?'ใช้การแก้ไข':'เพิ่มรายชื่อ';
+  for(const k of ['priority','customers'])$(k).value=draft.get(name)?.[k]??'';
   nm.value=name;const prior=[...rows.values()].flat().find(r=>r.name.trim()===name);
   ink.value=prior?.ink||cfg.ink||'#162a44';solo.value=teams.get(teamkey([name]))?.[0]||autoColor(teamkey([name]));
   $('searchProvince').value='';zones.replaceChildren();
@@ -554,6 +581,7 @@ function draw(){
  function applyPerson(remove){
   const next=nm.value.trim().normalize(),selected=fields.filter(f=>f.chk.checked);
   if(!remove){
+   for(const k of ['priority','customers'])if(!$(k).reportValidity())return;
    if(!next||/[\/\x00-\x1f]/.test(next)||people().some(n=>n!==original&&n.toLowerCase()===next.toLowerCase())){note('กรอกชื่อที่ไม่ซ้ำ ไม่เว้นว่าง และไม่มีเครื่องหมาย /');return}
    if(!selected.length){note('เลือกอย่างน้อย 1 จังหวัด หรือลบทุกเขตหากต้องการนำรายชื่อออก');return}
    const duplicate=selected.find(f=>new Set(f.cats.map(c=>c.value.trim().toLowerCase())).size!==f.cats.length);
@@ -574,6 +602,11 @@ function draw(){
    const old=ls.filter(match);
    if(old.length)old.forEach((r,j)=>{r.name=next;r.cat=cats[j].value.trim();if(inkChanged)r.ink=ink.value});
    else ls.push({name:next,cat:cats[0].value.trim(),ink:ink.value})
+  }
+  if(original&&(remove||next!==original))draft.delete(original);
+  if(!remove){
+   const val=k=>$(k).value===''?null:+$(k).value;
+   draft.set(next,{priority:val('priority'),customers:val('customers')})
   }
   const first=remove?null:selected[0];if(first)pick.value=first.p;
   clearPerson();display();note(dirty?'ตรวจรายการด้านบน แล้วกด “บันทึกลง GitHub” เพื่ออัปเดต Excel':'ไม่มีการเปลี่ยนแปลง')
@@ -624,6 +657,11 @@ function draw(){
    note('กำลังตรวจรุ่นไฟล์ก่อนบันทึก…');
    const latest=await api(endpoint);requireOK(latest.sha===sha,'Excel มีการเปลี่ยนแปลง ระบบไม่เขียนทับ กรุณาจดการแก้ไขแล้วเข้าสู่ระบบใหม่');
    const out=new ExcelJS.Workbook();await out.xlsx.load(Uint8Array.from(atob(latest.content),x=>x.charCodeAt(0)));
+   const meta=out.getWorksheet('SalesOrder')||out.addWorksheet('SalesOrder');
+   meta.spliceRows(1,meta.rowCount);
+   meta.addRow(['ชื่อเซลส์','ลำดับเซลส์','จำนวนลูกค้า']);meta.getRow(1).font={bold:true};
+   for(const n of people()){const d=draft.get(n);meta.addRow([n,d?.priority??null,d?.customers??null])}
+   for(const col of meta.columns)col.width=24;
    const paletteCopy=new Map(teams);
    for(const ls of rows.values()){const k=signature(ls);if(ls.length&&!paletteCopy.has(k)){let c=autoColor(k);while([...paletteCopy.values()].some(a=>a[0]===c))c='#'+((parseInt(c.slice(1),16)+1)%0xffffff).toString(16).padStart(6,'0');paletteCopy.set(k,[c,''])}}
    writeTable(out.getWorksheet('Sales'),records);
