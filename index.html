@@ -40,12 +40,42 @@
 <p>กรอกเฉพาะบน woodyniti.github.io/EcosealSalesMap/ ข้อมูลที่บันทึกลงไฟล์นี้เป็นข้อมูลสาธารณะ</p>
 </fieldset>
 <fieldset id="workspace" hidden>
-<div><label for="areaPick">จังหวัด</label><select id="areaPick" style="flex:1"></select><button id="addPerson" class="secondary">＋ เพิ่ม Sales</button></div>
+<style>
+#adminBox #peopleTools{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #d6e1ea}
+#peopleTools button{flex:1;white-space:nowrap}
+#adminBox #personForm{display:block}
+#adminBox #personForm[hidden]{display:none}
+#personForm #territories{display:block;background:#f0f5f8;border-radius:10px;max-height:32dvh;overflow:auto;overscroll-behavior:contain;padding:4px 10px}
+#personForm input[type=checkbox]{accent-color:#077b74;width:17px;height:17px;vertical-align:middle}
+#personForm .zone{display:block;padding:6px 0;border-bottom:1px solid #dce6ee}
+#personForm .zone label{cursor:pointer;display:block}
+#personForm .zone input[type=text]{width:100%;margin:4px 0}
+#personForm #personSelect,#personForm #searchProvince{width:100%;margin:6px 0}
+#personForm #salesName{width:100%;margin:3px 0 8px}
+#adminBox #personForm .actions{margin-top:12px}
+#personForm #deleteAll{margin-left:auto}
+#personForm #colorLine{margin-bottom:9px}
+#adminBox #personForm #colorLine label{display:flex;align-items:center;gap:5px}
+@media(max-width:500px){#peopleTools button,#personForm button{padding:7px 9px;font-size:14px}#personForm #colorLine{font-size:14px}}
+</style>
+<div id="peopleTools"><button id="editSales" style="background:#1d628e">แก้ไข Sales</button><button id="newSales">＋ เพิ่มรายชื่อ Sales</button></div>
+<div id="personForm" hidden>
+<strong id="personHeading">จัดการรายชื่อ Sales</strong>
+<select id="personSelect" aria-label="เลือกชื่อเซลส์"></select>
+<label>ชื่อเซลส์<input id="salesName" placeholder="กรอกชื่อเซลส์" maxlength="80"></label>
+<div id="colorLine"><label>สีชื่อ <input type="color" id="nameInk"></label><label>สีพื้นที่เดี่ยว <input type="color" id="solo"></label></div>
+<b id="zoneTotal"></b>
+<input type="search" id="searchProvince" placeholder="ค้นหาจังหวัด" aria-label="ค้นหาจังหวัด">
+<div id="territories"></div>
+<p>ติ๊กได้หลายจังหวัด เอาเครื่องหมายออกเพื่อย้ายออกจากพื้นที่นั้น สีพื้นที่ร่วมกำหนดในเมนูรายจังหวัด</p>
+<div class="actions"><button id="applySales">ใช้การแก้ไข</button><button id="backSales" class="secondary">ยกเลิก</button><button class="danger" id="deleteAll">ลบทุกเขต</button></div>
+</div>
+<article id="provinceForm"><div><label for="areaPick">จังหวัด</label><select id="areaPick" style="flex:1"></select><button id="addPerson" class="secondary">＋ เพิ่มในจังหวัดนี้</button></div>
 <p>แก้ชื่อและกลุ่มลูกค้าได้ทีละจังหวัด กดลบเพื่อยกเลิกเฉพาะพื้นที่นี้ เปลี่ยนจังหวัดเพื่อแก้หลายเขตก่อนบันทึกครั้งเดียว</p>
 <datalist id="names"></datalist><div id="editRows"></div>
 <div id="groupPalette"></div>
 <p>สีพื้นใช้ร่วมกันทุกจังหวัดของทีมเดียวกัน สีขาวสงวนสำหรับพื้นที่ว่าง</p>
-<div id="changes"></div>
+</article><div id="changes"></div>
 <div id="saveBar"><button id="discard" class="secondary">คืนค่าที่ยังไม่บันทึก</button><button id="commitMap">บันทึกลง GitHub</button></div>
 </fieldset>
 <output id="authMsg" role="status"></output>
@@ -263,13 +293,13 @@ function draw(){
  function requireOK(ok,message){if(!ok)throw new Error(message)}
  function note(msg){status.textContent=msg}
  function lock(value){busy=value;access.disabled=panel.disabled=$('adminClose').disabled=value}
- function clean(){$('adminClose').textContent='ปิด';clearTimeout(clock);token='';sha='';$('pat').value='';rows=teams=workbook=before=null;dirty=false;panel.hidden=true;access.hidden=false;$('editRows').replaceChildren();$('names').replaceChildren();$('groupPalette').replaceChildren();$('changes').replaceChildren();note('');box.close()}
- function exit(){if(!busy&&(!dirty||confirm('ออกจากระบบและทิ้งการแก้ไขที่ยังไม่ได้บันทึกหรือไม่')))clean()}
+ function clean(){clearPerson();$('adminClose').textContent='ปิด';clearTimeout(clock);token='';sha='';$('pat').value='';rows=teams=workbook=before=null;dirty=false;panel.hidden=true;access.hidden=false;$('editRows').replaceChildren();$('names').replaceChildren();$('groupPalette').replaceChildren();$('changes').replaceChildren();note('');box.close()}
+ function exit(){if(!busy&&(!(dirty||pending)||confirm('ออกจากระบบและทิ้งการแก้ไขที่ยังไม่ได้บันทึกหรือไม่')))clean()}
  function extend(){clearTimeout(clock);if(token)clock=setTimeout(()=>{if(!busy){token='';note('หมดเวลาแล้ว ปิดและเข้าสู่ระบบอีกครั้งก่อนบันทึก')}},15*60*1000)}
  box.addEventListener('input',extend);box.addEventListener('click',extend);
  box.oncancel=e=>{e.preventDefault();exit()};$('adminClose').onclick=exit;
  window.addEventListener('pagehide',clean);
- window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+ window.addEventListener('beforeunload',e=>{if(dirty||pending){e.preventDefault();e.returnValue=''}});
  $('adminOpen').onclick=()=>{box.showModal();$('pat').focus()};
  async function api(path,body){
   requireOK(token,'กรุณาเข้าสู่ระบบใหม่');
@@ -340,7 +370,75 @@ function draw(){
   });swatch();track()
  }
  pick.onchange=display;$('addPerson').onclick=()=>{rows.get(pick.value).push({name:'',cat:'',ink:''});display();$('editRows').lastChild.firstChild.focus()};
- $('discard').onclick=()=>{if(!dirty||confirm('ทิ้งการแก้ไขทั้งหมดในรอบนี้หรือไม่')){read();note('')}};
+ $('discard').onclick=()=>{if(!(dirty||pending)||confirm('ทิ้งการแก้ไขทั้งหมดในรอบนี้หรือไม่')){read();note('')}};
+ const form=$('personForm'),person=$('personSelect'),zones=$('territories'),nm=$('salesName'),ink=$('nameInk'),solo=$('solo');
+ let original='',pending=false,fields=[],inkChanged=false,paintChanged=false;
+ function editing(on){
+  form.hidden=!on;$('provinceForm').hidden=on;$('peopleTools').hidden=on;$('saveBar').hidden=on;$('changes').hidden=on;
+  note('');box.scrollTop=0;pending=false
+ }
+ function people(){return [...new Set([...rows.values()].flat().map(r=>r.name.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'))}
+ function countZones(){$('zoneTotal').textContent='จังหวัดที่ดูแล ('+fields.filter(r=>r.chk.checked).length+' จาก 77)'}
+ function openPerson(name){
+  original=name;editing(true);inkChanged=paintChanged=false;
+  person.hidden=$('deleteAll').hidden=!name;person.value=name;
+  $('personHeading').textContent=name?'แก้ไข Sales':'เพิ่มรายชื่อ Sales';
+  $('applySales').textContent=name?'ใช้การแก้ไข':'เพิ่มรายชื่อ';
+  nm.value=name;const prior=[...rows.values()].flat().find(r=>r.name.trim()===name);
+  ink.value=prior?.ink||cfg.ink||'#162a44';solo.value=teams.get(teamkey([name]))?.[0]||autoColor(teamkey([name]));
+  $('searchProvince').value='';zones.replaceChildren();
+  fields=provinces.map(p=>{
+   const hits=name?rows.get(p).filter(r=>r.name.trim()===name):[];
+   const line=document.createElement('div');line.className='zone';
+   const label=document.createElement('label'),chk=document.createElement('input');chk.type='checkbox';chk.value=p;chk.checked=!!hits.length;label.append(chk,' '+p);line.append(label);
+   const cats=(hits.length?hits:[{cat:''}]).map(r=>{const field=input(r.cat,'กลุ่มลูกค้า · '+p);field.type='text';field.hidden=!chk.checked;line.append(field);return field});
+   chk.onchange=()=>{cats.forEach(f=>f.hidden=!chk.checked);countZones()};
+   return {p,line,chk,cats}
+  }).sort((a,b)=>Number(b.chk.checked)-Number(a.chk.checked));
+  for(const f of fields)zones.append(f.line);
+  countZones();zones.scrollTop=0;if(!name)nm.focus()
+ }
+ form.addEventListener('input',e=>{const n=e.target;if(n===person||n===$('searchProvince'))return;pending=true;if(n===ink)inkChanged=true;if(n===solo)paintChanged=true});
+ $('searchProvince').oninput=e=>fields.forEach(f=>f.line.hidden=!f.p.includes(e.target.value.trim()));
+ function clearPerson(){editing(false);fields=[];zones.replaceChildren();person.replaceChildren();nm.value=''}
+ function leave(){return !pending||confirm('ยกเลิกข้อมูลที่ยังไม่ได้กดใช้การแก้ไขหรือไม่')}
+ person.onchange=()=>{if(leave())openPerson(person.value);else person.value=original};
+ $('editSales').onclick=()=>{
+  normalize();const names=people();if(!names.length){openPerson('');return}
+  person.replaceChildren(...names.map(n=>new Option(n+' ('+[...rows.values()].filter(ls=>ls.some(r=>r.name===n)).length+' จังหวัด)',n)));
+  openPerson(names[0])
+ };
+ $('newSales').onclick=()=>{normalize();openPerson('')};
+ $('backSales').onclick=()=>{if(leave())clearPerson()};
+ function applyPerson(remove){
+  const next=nm.value.trim().normalize(),selected=fields.filter(f=>f.chk.checked);
+  if(!remove){
+   if(!next||/[\/\x00-\x1f]/.test(next)||people().some(n=>n!==original&&n.toLowerCase()===next.toLowerCase())){note('กรอกชื่อที่ไม่ซ้ำ ไม่เว้นว่าง และไม่มีเครื่องหมาย /');return}
+   if(!selected.length){note('เลือกอย่างน้อย 1 จังหวัด หรือลบทุกเขตหากต้องการนำรายชื่อออก');return}
+   const duplicate=selected.find(f=>new Set(f.cats.map(c=>c.value.trim().toLowerCase())).size!==f.cats.length);
+   if(duplicate){note('กลุ่มลูกค้าซ้ำที่ '+duplicate.p);return}
+   if(paintChanged&&(solo.value==='#ffffff'||[...teams].some(([key,c])=>key!==teamkey([original])&&key!==teamkey([next])&&!c[1]&&c[0]===solo.value))){note('สีพื้นที่เดี่ยวซ้ำกับทีมอื่น กรุณาเลือกสีใหม่');return}
+  }else if(!original||!confirm('ลบ '+original+' ออกจากทุกจังหวัดที่ดูแลหรือไม่'))return;
+  if(!remove&&original&&next!==original){
+   for(const [k,v] of [...teams]){
+    const members=JSON.parse(k);if(!members.includes(original))continue;
+    const dest=teamkey(members.map(n=>n===original?next:n));
+    teams.delete(k);teams.set(dest,v)
+   }
+  }
+  if(!remove&&(paintChanged||!original&&!teams.has(teamkey([next]))))teams.set(teamkey([next]),[solo.value,'']);
+  for(const {p,chk,cats} of fields){
+   const ls=rows.get(p),match=r=>original&&r.name===original;
+   if(remove||!chk.checked){if(original)rows.set(p,ls.filter(r=>!match(r)));continue}
+   const old=ls.filter(match);
+   if(old.length)old.forEach((r,j)=>{r.name=next;r.cat=cats[j].value.trim();if(inkChanged)r.ink=ink.value});
+   else ls.push({name:next,cat:cats[0].value.trim(),ink:ink.value})
+  }
+  const first=remove?null:selected[0];if(first)pick.value=first.p;
+  clearPerson();display();note(dirty?'ตรวจรายการด้านบน แล้วกด “บันทึกลง GitHub” เพื่ออัปเดต Excel':'ไม่มีการเปลี่ยนแปลง')
+ }
+ $('applySales').onclick=()=>applyPerson(false);$('deleteAll').onclick=()=>applyPerson(true);
+
  $('pat').onkeydown=e=>{if(e.key==='Enter'&&!busy)$('connect').click()};
  $('connect').onclick=async()=>{
   if(busy)return;lock(true);note('กำลังตรวจบัญชีและโหลด Excel จาก GitHub');
