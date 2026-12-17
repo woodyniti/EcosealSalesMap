@@ -658,9 +658,9 @@ function draw(){
    const latest=await api(endpoint);requireOK(latest.sha===sha,'Excel มีการเปลี่ยนแปลง ระบบไม่เขียนทับ กรุณาจดการแก้ไขแล้วเข้าสู่ระบบใหม่');
    const out=new ExcelJS.Workbook();await out.xlsx.load(Uint8Array.from(atob(latest.content),x=>x.charCodeAt(0)));
    const meta=out.getWorksheet('SalesOrder')||out.addWorksheet('SalesOrder');
-   meta.spliceRows(1,meta.rowCount);
-   meta.addRow(['ชื่อเซลส์','ลำดับเซลส์','จำนวนลูกค้า']);meta.getRow(1).font={bold:true};
-   for(const n of people()){const d=draft.get(n);meta.addRow([n,d?.priority??null,d?.customers??null])}
+   meta.eachRow(r=>{r.values=[]});meta.getRow(1).values=['ชื่อเซลส์','ลำดับเซลส์','จำนวนลูกค้า'];
+   meta.getRow(1).font={bold:true};
+   let writeIndex=2;for(const n of people()){const d=draft.get(n);meta.getRow(writeIndex++).values=[n,d?.priority??null,d?.customers??null]}
    for(const col of meta.columns)col.width=24;
    const paletteCopy=new Map(teams);
    for(const ls of rows.values()){const k=signature(ls);if(ls.length&&!paletteCopy.has(k)){let c=autoColor(k);while([...paletteCopy.values()].some(a=>a[0]===c))c='#'+((parseInt(c.slice(1),16)+1)%0xffffff).toString(16).padStart(6,'0');paletteCopy.set(k,[c,''])}}
